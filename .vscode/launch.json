@@ -1,0 +1,53 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "node",
+      "request": "launch",
+      "name": "Debug Local (ts-node)",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["-r", "ts-node/register", "--inspect"],
+      "args": ["${workspaceFolder}/src/index.ts"],
+      "env": { "TS_NODE_TRANSPILE_ONLY": "true" },
+      "sourceMaps": true,
+      "skipFiles": ["<node_internals>/**", "${workspaceFolder}/node_modules/**"]
+    },
+    {
+      "type": "node",
+      "request": "attach",
+      "name": "Attach to Docker (API)",
+      "port": 9229,
+      "address": "localhost",
+      "localRoot": "${workspaceFolder}",
+      "remoteRoot": "/app",
+      "restart": true,
+      "sourceMaps": true,
+      "skipFiles": ["<node_internals>/**", "${workspaceFolder}/node_modules/**"]
+    },
+    {
+      "type": "chrome",
+      "request": "launch",
+      "name": "Debug Vue Client (Chrome)",
+      "url": "http://localhost:3000",
+      "webRoot": "${workspaceFolder}/client",
+      "sourceMapPathOverrides": {
+        "/@fs/*": "*",
+        "/src/*": "${workspaceFolder}/client/src/*"
+      }
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Debug API (Docker)",
+      "configurations": ["Attach to Docker (API)"],
+      "preLaunchTask": "docker: up api",
+      "stopAll": true
+    },
+    {
+      "name": "Full Stack Debug",
+      "configurations": ["Attach to Docker (API)", "Debug Vue Client (Chrome)"],
+      "preLaunchTask": "docker: up all",
+      "stopAll": true
+    }
+  ]
+}
